@@ -11,6 +11,7 @@ import { Metricol } from '@/components/utils/Metricol';
 import ApolloProviderNetworkBased from './apolloProvider';
 import { GlobalCurrencyProvider } from '@/context/CurrencyContext';
 import { RPC_URLS, WALLETCONNECT_PROJECT_ID } from '@/lib/chains';
+import { getInjectedProvider } from '@/lib/injectedWallets';
 
 // Celo first: it is the default chain for reads when no wallet is connected.
 const { chains, publicClient } = configureChains(
@@ -28,7 +29,11 @@ const wagmiConfig = createConfig({
   connectors: [
     new InjectedConnector({
       chains,
-      options: { name: 'Browser wallet', shimDisconnect: true },
+      options: {
+        name: 'Browser wallet',
+        shimDisconnect: true,
+        getProvider: () => getInjectedProvider() as any,
+      },
     }),
     new WalletConnectConnector({
       chains,
