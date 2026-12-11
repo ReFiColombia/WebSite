@@ -22,6 +22,9 @@ const EXPLORER_APIS: Record<number, string> = {
 
 const PAGE_SIZE = 1000;
 
+// Mento renamed its stablecoins. The contract logged the old symbols.
+const SYMBOL_NOW: Record<string, string> = { cUSD: 'USDm', cCOP: 'COPm', cEUR: 'EURm', cREAL: 'BRLm' };
+
 export type Lending = {
   id: string;
   lender: string;
@@ -131,7 +134,7 @@ export function buildLendingIndex(logs: RawLog[]): LendingIndex {
       if (lending) lending.repaid = true;
     } else if (event.eventName === 'TokenAdded') {
       const tokenAddress = (args.tokenAddress as string).toLowerCase();
-      tokens.set(tokenAddress, { tokenAddress, symbol: args.symbol, name: args.name });
+      tokens.set(tokenAddress, { tokenAddress, symbol: SYMBOL_NOW[args.symbol] ?? args.symbol, name: args.name });
     } else if (event.eventName === 'UserQuotaIncreaseRequest') {
       const user = (args.recipent as string).toLowerCase();
       const id = `${user}-${args.index}`;
