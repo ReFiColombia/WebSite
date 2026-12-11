@@ -1,61 +1,21 @@
-import { useQuery, gql } from "@apollo/client";
+import { PAGE_SIZE } from './useGetAllLends';
+import { useLendingIndex } from './useLendingIndex';
 
-export enum RequestStatus {
-  ALL = "all",
-  SIGNED = "signed",
-  COMPLETED = "completed",
+enum RequestStatus {
+  ALL = 'all',
+  PENDING = 'pending',
+  COMPLETED = 'completed',
 }
 
-function useGetAllLends(page: number, lendStatus: RequestStatus) {
-  const getQuery = (lendStatus: RequestStatus) => {
-    if (lendStatus === RequestStatus.ALL) {
-      return gql`
-        query GetAllLends($skip: Int!) {
-          lendings(first: 10, skip: $skip) {
-            id
-            lender
-            amount
-            token
-            currentAmount
-            transactionHash
-            paymentDue
-            interests
-          }
-        }
-      `;
-    } else {
-      return gql`
-        query GetAllLends($skip: Int!, $repaid: Boolean) {
-          lendings(first: 10, skip: $skip, where: { repaid: $repaid }) {
-            id
-            lender
-            amount
-            token
-            currentAmount
-            transactionHash
-            paymentDue
-            interests
-          }
-        }
-      `;
-    }
-  };
-
-  const repaid =
-    lendStatus === RequestStatus.SIGNED
-      ? true
-      : lendStatus === RequestStatus.COMPLETED
-      ? false
-      : undefined;
-
-  const query = useQuery(getQuery(lendStatus), {
-    variables:
-      lendStatus === RequestStatus.ALL
-        ? { skip: page * 10 }
-        : { skip: page * 10, repaid },
-  });
-
-  return query;
+// Quota requests, newest first.
+function useGetAllRequests(page: number, status: RequestStatus) {
+  const { data, loading, error, refetch } = useLendingIndex();
+  const userQuotaRequests = data?.userQuotaRequests
+    .filter((request) => status === RequestStatus.ALL || request.complete === (status === RequestStatus.COMPLETED))
+    .slice()
+    .reverse()
+    .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  return { data: userQuotaRequests ? { userQuotaRequests } : undefined, loading, error, refetch };
 }
 
-export { useGetAllLends, RequestStatus as LendStatus };
+export { useGetAllRequests, RequestStatus };

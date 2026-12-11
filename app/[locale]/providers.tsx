@@ -8,7 +8,6 @@ import { jsonRpcProvider } from 'wagmi/providers/jsonRpc';
 import { publicProvider } from 'wagmi/providers/public';
 import { GtagManager } from '@/components/utils/GTAG';
 import { Metricol } from '@/components/utils/Metricol';
-import ApolloProviderNetworkBased from './apolloProvider';
 import { GlobalCurrencyProvider } from '@/context/CurrencyContext';
 import { RPC_URLS, WALLETCONNECT_PROJECT_ID } from '@/lib/chains';
 import { getInjectedProvider } from '@/lib/injectedWallets';
@@ -47,7 +46,7 @@ function Providers({ children }: { children: React.ReactNode }) {
   return (
     <GlobalCurrencyProvider>
       <WagmiConfig config={wagmiConfig}>
-        <ApolloProviderNetworkBased>{children}</ApolloProviderNetworkBased>
+        {children}
       </WagmiConfig>
       <GtagManager />
       <Metricol />

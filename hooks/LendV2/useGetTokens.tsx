@@ -1,15 +1,9 @@
-import { useQuery, gql } from '@apollo/client';
+import { useLendingIndex } from './useLendingIndex';
+
 function useGetTokens() {
-  const GET_TOKENS = gql`
-    query GetTokens {
-      tokens {
-        tokenAddress
-        symbol
-      }
-    }
-  `;
-  const query = useQuery(GET_TOKENS);
-  return query;
+  const { data, loading, error, refetch } = useLendingIndex();
+  const result: any = data ? { tokens: data.tokens } : undefined;
+  return { data: result, loading, error, refetch };
 }
 
 export { useGetTokens };
