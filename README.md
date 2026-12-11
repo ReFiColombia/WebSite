@@ -17,8 +17,7 @@ Locales are `es` (default) and `en`.
 
 ## Stack
 
-Next.js 14 (App Router), Tailwind, next-intl, wagmi 1 with viem, Apollo Client
-for the lending subgraphs.
+Next.js 14 (App Router), Tailwind, next-intl, wagmi 1 with viem.
 
 ## Run it
 
@@ -28,8 +27,9 @@ cp .env.example .env.local   # fill in what you need
 yarn dev
 ```
 
-`yarn build` creates the production build. Railway deploys `main` to
-reficolombia.org on every push, so work on a branch and open a pull request.
+`yarn build` creates the production build. reficolombia.org runs from the
+`Dockerfile` on the ReFi Colombia server, so work on a branch and open a pull
+request.
 
 ## Configuration
 
@@ -41,8 +41,8 @@ matter most:
   closed until the Safe is deployed there.
 - **Contracts.** Lending contract, schema and EAS addresses have defaults in
   `constants/index.ts`.
-- **Subgraphs.** Lending data comes from The Graph Studio. URLs are built in
-  `lib/subgraphs.ts`.
+- **Lending tables.** Built in the browser from the contract's events, read
+  from the Celo explorer API (see `lib/lendingIndex.ts`). No subgraph needed.
 - **RPC.** Public RPC endpoints are used by default, see `lib/chains.ts`.
 
 Do not commit provider keys. Anything prefixed with `NEXT_PUBLIC_` ends up in
@@ -51,4 +51,4 @@ the browser.
 ## Related
 
 - Subsidies app: [ReFiColombia/subsidies](https://github.com/ReFiColombia/subsidies)
-- Lending contracts and subgraph: [ReFiMedellin/Lending-protocol](https://github.com/ReFiMedellin/Lending-protocol)
+- Lending contracts: [ReFiColombia/Lending-protocol](https://github.com/ReFiColombia/Lending-protocol)

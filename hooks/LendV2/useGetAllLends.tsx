@@ -1,4 +1,4 @@
-import { useQuery, gql } from '@apollo/client';
+import { useLendingIndex } from './useLendingIndex';
 
 enum LendStatus {
   ALL = 'all',
@@ -6,48 +6,15 @@ enum LendStatus {
   ACTIVE = 'active',
 }
 
+const PAGE_SIZE = 10;
+
 function useGetAllLends(page: number, lendStatus: LendStatus) {
-  const getQuery = (lendStatus: LendStatus) => {
-    if (lendStatus === LendStatus.ALL) {
-      return gql`
-        query GetAllLends($skip: Int!) {
-          lendings(first: 10, skip: $skip) {
-            id
-            lender
-            amount
-            token
-            currentAmount
-            transactionHash
-            paymentDue
-            interests
-          }
-        }
-      `;
-    } else {
-      return gql`
-        query GetAllLends($skip: Int!, $repaid: Boolean) {
-          lendings(first: 10, skip: $skip, where: { repaid: $repaid }) {
-            id
-            lender
-            amount
-            token
-            currentAmount
-            transactionHash
-            paymentDue
-            interests
-          }
-        }
-      `;
-    }
-  };
-
-  const repaid = lendStatus === LendStatus.REPAID ? true : lendStatus === LendStatus.ACTIVE ? false : undefined;
-
-  const query = useQuery(getQuery(lendStatus), {
-    variables: lendStatus === LendStatus.ALL ? { skip: page * 10 } : { skip: page * 10, repaid },
-  });
-
-  return query;
+  const { data, loading, error, refetch } = useLendingIndex();
+  const lendings = data?.lendings
+    .filter((lend) => lendStatus === LendStatus.ALL || lend.repaid === (lendStatus === LendStatus.REPAID))
+    .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const result: any = lendings ? { lendings } : undefined;
+  return { data: result, loading, error, refetch };
 }
 
-export { useGetAllLends, LendStatus };
+export { useGetAllLends, LendStatus, PAGE_SIZE };

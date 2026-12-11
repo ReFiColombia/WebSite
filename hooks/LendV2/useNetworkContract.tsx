@@ -9,7 +9,6 @@ import {
 import { ReFiMedLendContracts } from '@/constants/ReFiMedLendContracts';
 import { useGlobalCurrency } from '@/context/CurrencyContext';
 import { useNetwork } from 'wagmi';
-import { LENDING_SUBGRAPHS } from '@/lib/subgraphs';
 
 export const chainIds = {
   celo: 42220,
@@ -28,21 +27,21 @@ export function useNetworkContractV2() {
       return {
         lendAddress: currency === 'COP' ? ReFiMedLendContracts.celoV2.lendAddress : ReFiMedLendContracts.celo.lendAddress,
         eas: ReFiMedLendContracts.celo.eas,
-        subgraphUrl: currency === 'COP' ? LENDING_SUBGRAPHS.celoCop : LENDING_SUBGRAPHS.celo,
+        chainId: chainIds.celo,
         schema: currency === 'COP' ? schemaUIDCeloV2 : schemaUIDCelo,
       };
     case chainIds.sepolia:
       return {
         lendAddress:  ReFiMedLendContracts.sepolia.lendAddress,
         eas: ReFiMedLendContracts.sepolia.eas,
-        subgraphUrl: LENDING_SUBGRAPHS.sepolia,
+        chainId: chainIds.sepolia,
         schema: schemaUIDSepolia,
       };
     case chainIds.optimism: {
       return {
         lendAddress: ReFiMedLendContracts.optimism.lendAddress,
         eas: ReFiMedLendContracts.optimism.eas,
-        subgraphUrl: LENDING_SUBGRAPHS.optimism,
+        chainId: chainIds.optimism,
         schema: schemaUIDOptimism,
       };
     }
@@ -50,21 +49,21 @@ export function useNetworkContractV2() {
       return {
         lendAddress: ReFiMedLendContracts.polygon.lendAddress,
         eas: ReFiMedLendContracts.polygon.eas,
-        subgraphUrl: LENDING_SUBGRAPHS.polygon,
+        chainId: chainIds.polygon,
         schema: schemaUIDPolygon,
       };
     case chainIds.arbitrum:
       return {
         lendAddress: ReFiMedLendContracts.arbitrum.lendAddress,
         eas: ReFiMedLendContracts.arbitrum.eas,
-        subgraphUrl: LENDING_SUBGRAPHS.arbitrum,
+        chainId: chainIds.arbitrum,
         schema: schemaUIDArbitrum,
       };
     default:
       return {
         lendAddress: ReFiMedLendContracts.celo.lendAddress,
         eas: ReFiMedLendContracts.celo.eas,
-        subgraphUrl: LENDING_SUBGRAPHS.celo,
+        chainId: chainIds.celo,
         schema: schemaUIDCelo,
       };
   }

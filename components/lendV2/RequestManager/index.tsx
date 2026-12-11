@@ -15,8 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LendStatus, useGetAllLends } from "@/hooks/LendV2/useGetAllLends";
-import { formatUnits } from "viem";
 import { Button } from "@/components/ui/button";
 import abreviarHash from "@/functions/abreviateHash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -29,17 +27,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PiBroomBold } from "react-icons/pi";
-import { RequestStatus } from "@/hooks/LendV2/useGetAllRequests";
+import { RequestStatus, useGetAllRequests } from "@/hooks/LendV2/useGetAllRequests";
 
-function LendsManager() {
+function RequestManager() {
   const [page, setPage] = useState(0);
-  const [lendStatus, setLendStatus] = useState(LendStatus.ACTIVE);
+  const [status, setStatus] = useState(RequestStatus.PENDING);
   const {
     data,
     loading: isLoading,
     error: isError,
-  } = useGetAllLends(page, lendStatus);
+  } = useGetAllRequests(page, status);
   return (
     <Card
       style={{
@@ -52,22 +49,20 @@ function LendsManager() {
           <CardTitle>Current requests</CardTitle>
 
           <Select
-            onValueChange={(value: LendStatus) => setLendStatus(value)}
-            defaultValue={LendStatus.ACTIVE}
+            onValueChange={(value: RequestStatus) => {
+              setStatus(value);
+              setPage(0);
+            }}
+            defaultValue={RequestStatus.PENDING}
           >
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filters" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value={RequestStatus.ALL}>All request</SelectItem>
-                <SelectItem value={RequestStatus.SIGNED}>
-                  Signed requests
-                </SelectItem>
-                <SelectItem value={RequestStatus.COMPLETED}>
-                  Completed requests
-                </SelectItem>
-                <SelectItem value={LendStatus.ACTIVE}>Active loans</SelectItem>
+                <SelectItem value={RequestStatus.PENDING}>Pending requests</SelectItem>
+                <SelectItem value={RequestStatus.COMPLETED}>Completed requests</SelectItem>
+                <SelectItem value={RequestStatus.ALL}>All requests</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -78,31 +73,28 @@ function LendsManager() {
           <TableCaption>A list of the whole requests.</TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead>Address</TableHead>
               <TableHead>User</TableHead>
-              <TableHead>Signatures / References</TableHead>
+              <TableHead>Amount</TableHead>
+              <TableHead>Signatures / Signers</TableHead>
             </TableRow>
           </TableHeader>
-          {!isLoading && !isError && (
+          {!isLoading && !isError && data && (
             <TableBody>
-              {(data.lendings as any[]).map((lend, key) => (
-                <TableRow key={key}>
+              {data.userQuotaRequests.map((request) => (
+                <TableRow key={request.id}>
                   <TableCell className="flex flex-row gap-2 items-center ">
                     <Button
                       className="w-8 h-8"
                       variant={"outline"}
-                      onClick={() => navigator.clipboard.writeText(lend.lender)}
+                      onClick={() => navigator.clipboard.writeText(request.user.id)}
                     >
                       <FontAwesomeIcon icon={faCopy} />
                     </Button>
-                    {abreviarHash(lend.lender)}
+                    {abreviarHash(request.user.id)}
                   </TableCell>
-                  <TableCell className="font-medium">NA / NA</TableCell>
-                  <TableCell className="font-medium">NA / NA</TableCell>
-                  <TableCell className="flex flex-row gap-2 items-center ">
-                    <Button className="p-2" variant={"outline"}>
-                      <PiBroomBold className="text-xl text-teal-950" />
-                    </Button>
+                  <TableCell className="font-medium">{request.amount}</TableCell>
+                  <TableCell className="font-medium">
+                    {request.signedBy.length} / {request.signers.length}
                   </TableCell>
                 </TableRow>
               ))}
@@ -112,7 +104,7 @@ function LendsManager() {
       </CardContent>
       <CardFooter className="flex flex-row gap-4">
         <Button
-          disabled={isLoading || !data || data.lendings.length === 0}
+          disabled={isLoading || !data || data.userQuotaRequests.length === 0}
           onClick={() => setPage(page + 1)}
         >
           Next
@@ -126,4 +118,4 @@ function LendsManager() {
   );
 }
 
-export default LendsManager;
+export default RequestManager;
